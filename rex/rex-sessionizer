@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Rex command tabs do not read interactive .zshrc, where Homebrew is often
-# added to PATH. Preserve Rex's injected CLI path and append missing brew dirs.
+# Rex command tabs do not read interactive .zshrc, where Homebrew and mise are
+# often added to PATH. Preserve Rex's injected CLI path and append missing dirs.
+tool_dirs=("${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims")
 if [[ "$(uname -s)" == Darwin ]]; then
-    for bin in /opt/homebrew/bin /usr/local/bin; do
-        if [[ -d "$bin" && ":$PATH:" != *":$bin:"* ]]; then
-            export PATH="$PATH:$bin"
-        fi
-    done
+    tool_dirs+=(/opt/homebrew/bin /usr/local/bin)
 fi
+for bin in "${tool_dirs[@]}"; do
+    if [[ -d "$bin" && ":$PATH:" != *":$bin:"* ]]; then
+        export PATH="$PATH:$bin"
+    fi
+done
 
 usage() {
     printf 'Usage: rex-sessionizer [--list] [--client CLIENT]\n'
