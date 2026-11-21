@@ -1,38 +1,114 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly REX_BIN="/usr/bin/rex"
-readonly SERVICE="rex.service"
+readonly INSTALL_URL="https://pkgs.superlogical.com/rex/install.sh"
+readonly DEFAULT_CHANNEL="preview"
 
-if [[ $# == 1 && "$1" == --help ]]; then
-  echo "Usage: ${0##*/}"
-  echo 'Restart the local Rex systemd user service using the already installed package.'
-  exit 0
-fi
-if [[ $# != 0 ]]; then
-  echo "Usage: ${0##*/}" >&2
-  exit 2
-fi
-if [[ $(uname -s) != Linux ]]; then
-  echo 'Error: this Rex restart script is for Linux.' >&2
-  exit 1
-fi
-if [[ -n ${REX_SESSION:-} ]]; then
-  echo 'Error: run this from SSH or a terminal outside Rex; restarting Rex ends its programs.' >&2
-  exit 1
-fi
-command -v systemctl >/dev/null 2>&1 && [[ -x "$REX_BIN" ]] || {
-  echo 'Error: systemd and the packaged Rex CLI are required.' >&2
+usage() {
+  cat <<EOF
+Usage: ${0##*/} [--channel NAME] [--force] [HOST...]
+
+Upgrade the standalone Rex in ~/.local/bin and move its server to the new version.
+With HOSTs, upgrade each one over SSH. Without, upgrade this Linux machine.
+
+  --channel NAME  release channel the machines were installed from (default: $DEFAULT_CHANNEL)
+  --force         also restart servers that are in use, which ends their sessions
+EOF
+}
+
+die() {
+  echo "Error: $*" >&2
   exit 1
 }
-if ! systemctl --user is-enabled --quiet "$SERVICE" &&
-   ! systemctl --user is-active --quiet "$SERVICE"; then
-  echo 'Error: configure the packaged Rex user service before using this restart script.' >&2
-  exit 1
-fi
 
-unset REX_SERVER REX_CLIENT REX_SESSION REX_BLOCK
-echo 'Restarting Rex. Programs running in its sessions will end.'
-systemctl --user daemon-reload
-systemctl --user restart "$SERVICE"
-"$REX_BIN" --autostart=false server status
+server_version() {
+  "$1" --autostart=false server status </dev/null 2>/dev/null | sed -n 's/^version: //p'
+}
+
+upgrade_here() {
+  local channel=$1 force=$2
+  local rex="$HOME/.local/bin/rex" other installed running
+
+  [[ $(uname -s) == Linux ]] || die "run this on a Linux machine, or pass the hosts to upgrade over SSH"
+  for other in /usr/bin/rex /usr/local/bin/rex; do
+    [[ ! -e $other ]] ||
+      die "$other is installed here. Keep one copy of Rex: remove it, then enroll this machine from the Mac (see rex/README.md)."
+  done
+  [[ -x $rex ]] ||
+    die "Rex is not installed in ~/.local/bin. Enroll this machine from the Mac with: rex server install ssh://HOST --channel $channel --label HOST"
+  command -v curl >/dev/null 2>&1 || die "curl is required"
+
+  # Rex documents running the same install command again, with the same channel.
+  curl -fsSL "$INSTALL_URL" | sh -s -- --user --channel "$channel"
+
+  installed=$("$rex" version </dev/null | head -n 1)
+  installed=${installed#rex }
+  running=$(server_version "$rex" || true)
+  if [[ -z $running ]]; then
+    echo "No Rex server is running. The next connection starts $installed."
+    return
+  fi
+  if [[ $running == "$installed" ]]; then
+    echo "The Rex server already runs $installed."
+    return
+  fi
+
+  echo "The Rex server runs $running. Restarting it into $installed."
+  if [[ $force == 1 ]]; then
+    [[ -z ${REX_SESSION:-} ]] || die "--force would end this terminal. Run it from SSH or a terminal outside this Rex server."
+    "$rex" --autostart=false server stop </dev/null
+  elif ! "$rex" --autostart=false server stop --if-idle </dev/null; then
+    echo "Kept $running running because it is in use. Rerun with --force to end its sessions." >&2
+    return 3
+  fi
+
+  # rex.socket starts the server again on the first connection, now from the new binary.
+  running=$(server_version "$rex") || die "the server did not come back. Check: journalctl --user -u rex"
+  echo "The Rex server now runs $running."
+}
+
+main() {
+  local channel=$DEFAULT_CHANNEL force=0 host
+  local -a hosts=() failed=() remote_args
+
+  while [[ $# -gt 0 ]]; do
+    case $1 in
+      --channel)
+        [[ $# -ge 2 ]] || die "--channel needs a value"
+        channel=$2
+        shift
+        ;;
+      --force) force=1 ;;
+      -h | --help)
+        usage
+        exit 0
+        ;;
+      -*)
+        usage >&2
+        exit 2
+        ;;
+      *) hosts+=("$1") ;;
+    esac
+    shift
+  done
+  case $channel in
+    stable | preview | snapshot) ;;
+    *) die "--channel must be stable, preview, or snapshot" ;;
+  esac
+
+  if [[ ${#hosts[@]} -eq 0 ]]; then
+    upgrade_here "$channel" "$force"
+    return
+  fi
+
+  [[ -r $0 ]] || die "cannot read $0 to send it over SSH"
+  remote_args=(--channel "$channel")
+  [[ $force == 0 ]] || remote_args+=(--force)
+  for host in "${hosts[@]}"; do
+    echo "== $host"
+    ssh "$host" bash -s -- "${remote_args[@]}" <"$0" || failed+=("$host")
+  done
+  [[ ${#failed[@]} -eq 0 ]] || die "not upgraded: ${failed[*]}"
+}
+
+main "$@"

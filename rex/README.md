@@ -31,42 +31,57 @@ rex config reload
 Restart Neovim to load the updated navigation configuration. For remote Rex
 servers, install the configuration and reload it on the remote machine too.
 
-## Activate an installed Rex update
+## Linux servers
 
-Handle SSH and package updates yourself, then run this on the machine being
-updated from a terminal **outside Rex**:
+Every Linux machine runs a personal Rex server from the standalone binary in
+`~/.local/bin`, installed and set up by Rex itself. There is no package, no
+sudo, and nothing listening on the network but sshd. Every machine follows the
+`preview` channel, the same release the Mac's Rex server runs.
 
-```sh
-~/dotfiles/scripts/upgrade-rex
-```
-
-Despite its name, this script only activates the already installed Rex version:
-it reloads the unit files, restarts the packaged **systemd user service**, and
-prints Rex's status. It does not SSH, run `omarchy update`, install packages,
-enable services, or check for newer releases.
-**The restart ends programs in all Rex sessions.** There is no additional
-restart prompt, service migration, or automatic reboot.
-
-The user service must already be configured and enabled or active. The script
-uses only these native lifecycle commands:
+Enroll a machine from the Mac, using its SSH alias for both the address and
+the label so that `rex -S HOST` matches `ssh HOST`:
 
 ```sh
-systemctl --user daemon-reload
-systemctl --user restart rex.service
-/usr/bin/rex --autostart=false server status
+rex server install ssh://HOST --channel preview --label HOST
 ```
 
-Keep this server's start flags (including any embedded Tailscale hostname) in
-a private user-service drop-in, normally
-`~/.config/systemd/user/rex.service.d/override.conf`, outside this checkout.
-Use `systemctl --user edit rex.service` for local changes. The helper no longer
-reads `rex/upgrade.conf` or starts an unmanaged server. For service-managed Rex,
-use `systemctl --user`, not the manual `rex server stop/start` workflow.
+Rex asks before each change. It installs `~/.local/bin/rex`, starts the server
+at boot through `rex.socket` with lingering on, and adds the machine to your
+Rex hosts. Then install these dotfiles on the machine, because each server
+reads its own `init.lua`.
 
-No machine address, hostname, host ID, or SSH target belongs in this public
-restart script. The shared **system** service is not used; options, server
-state, and credentials remain machine-local.
-See [first-party upgrade/restart support](UPGRADING.md) for the checked Rex docs.
+Set up the machine's coding agents to use Rex, matching the Mac:
+
+```sh
+ssh HOST '~/.local/bin/rex skill setup --session-naming'
+```
+
+This writes Rex's skill to `~/.claude/skills/rex` and `~/.agents/skills/rex`,
+and its session-start hook to `~/.claude/settings.json` and
+`~/.codex/hooks.json`. Approve the hook once with `/hooks` in Codex. Rex owns
+these files, so keep them out of this repository; `rex skill status` reports
+their state, and Rex upgrades refresh what they say.
+
+Upgrade one or more machines from the Mac, or run it without a host on the
+machine itself:
+
+```sh
+~/dotfiles/scripts/upgrade-rex HOST...
+```
+
+The script runs Rex's installer again with `--user --channel preview`, as the
+Rex docs prescribe, then restarts each idle server into the new version.
+`rex.socket` starts it again on the next connection. A server that has
+sessions or other connected apps keeps running the old version; rerun with
+`--force` to restart it anyway, which **ends every program in its sessions**.
+
+A machine with another copy of Rex, such as the Rex package in `/usr/bin`, is
+refused. Remove that copy first (`sudo pacman -R rex` or
+`sudo apt-get remove rex`), then enroll the machine.
+
+No machine address, hostname, or SSH target belongs in this public repository;
+hosts are passed as arguments. See [Rex's documented install and upgrade
+path](UPGRADING.md) for the sources.
 
 ## Colors
 
