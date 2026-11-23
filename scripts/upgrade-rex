@@ -2,7 +2,7 @@
 set -euo pipefail
 
 readonly INSTALL_URL="https://pkgs.superlogical.com/rex/install.sh"
-readonly DEFAULT_CHANNEL="preview"
+readonly DEFAULT_CHANNEL="snapshot"
 
 usage() {
   cat <<EOF

@@ -22,7 +22,10 @@ Checked against the Rex docs and **Server & CLI preview.21 on 2026-11-18**.
 - Keep one copy of Rex on a machine. To move from the package to a binary
   install, remove the package first.[7]
 - There is no stable release yet, so the installer falls back to `preview`.
-  Snapshot versions sort below every release.[8]
+  `snapshot` gets frequent, likely unstable builds.[8] The fleet follows
+  `snapshot` since 2026-11-23. A `--user` install replaces the binary from
+  whichever channel it is given, so moving from `preview` to `snapshot` was the
+  same upgrade with `--channel snapshot`.
 - Rex has no `rex upgrade` or `rex update` command (`rex --help`,
   `rex server --help`).
 

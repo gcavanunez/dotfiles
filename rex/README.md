@@ -36,13 +36,15 @@ servers, install the configuration and reload it on the remote machine too.
 Every Linux machine runs a personal Rex server from the standalone binary in
 `~/.local/bin`, installed and set up by Rex itself. There is no package, no
 sudo, and nothing listening on the network but sshd. Every machine follows the
-`preview` channel, the same release the Mac's Rex server runs.
+`snapshot` channel, the same one the Mac app updates from. Snapshot builds come
+out often and Rex calls them likely unstable; to move the fleet to another
+channel, run the upgrade below with `--channel NAME --force`.
 
 Enroll a machine from the Mac, using its SSH alias for both the address and
 the label so that `rex -S HOST` matches `ssh HOST`:
 
 ```sh
-rex server install ssh://HOST --channel preview --label HOST
+rex server install ssh://HOST --channel snapshot --label HOST
 ```
 
 Rex asks before each change. It installs `~/.local/bin/rex`, starts the server
@@ -69,7 +71,7 @@ machine itself:
 ~/dotfiles/scripts/upgrade-rex HOST...
 ```
 
-The script runs Rex's installer again with `--user --channel preview`, as the
+The script runs Rex's installer again with `--user --channel snapshot`, as the
 Rex docs prescribe, then restarts each idle server into the new version.
 `rex.socket` starts it again on the next connection. A server that has
 sessions or other connected apps keeps running the old version; rerun with
