@@ -44,8 +44,11 @@ function M.setup()
   local in_tmux = vim.env.TMUX ~= nil
   local in_ssh = vim.env.SSH_TTY ~= nil or vim.env.SSH_CONNECTION ~= nil
   local in_herdr = vim.env.HERDR_PANE_ID ~= nil or ancestor_process_named("herdr")
+  -- A Rex pane on Linux is shown by a Rex app on another machine, so copies
+  -- must travel through the terminal rather than this machine's clipboard.
+  local in_rex = vim.env.REX_SESSION ~= nil and vim.fn.has("linux") == 1
 
-  if not (in_tmux or in_ssh or in_herdr) then
+  if not (in_tmux or in_ssh or in_herdr or in_rex) then
     return
   end
 
@@ -54,10 +57,13 @@ function M.setup()
     and vim.fn.executable("wl-copy") == 1
     and vim.fn.executable("wl-paste") == 1
 
+  local last_copy = {}
+
   local function copy(register)
     local emit = osc52.copy(register)
 
-    return function(lines)
+    return function(lines, regtype)
+      last_copy[register] = { lines, regtype }
       if has_wayland then
         local cmd = { "wl-copy", "--sensitive", "--type", "text/plain" }
         if register == "*" then
@@ -74,6 +80,13 @@ function M.setup()
 
   local function paste(register)
     if not has_wayland then
+      -- Rex left OSC 52 clipboard queries unanswered when tested, which would
+      -- stall each paste, so paste the last yank instead.
+      if in_rex and not in_tmux then
+        return function()
+          return last_copy[register] or {}
+        end
+      end
       return osc52.paste(register)
     end
 
