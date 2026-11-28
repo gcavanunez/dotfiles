@@ -931,6 +931,12 @@ return {
     },
   },
   init = function()
+    -- Rex answers the kitty graphics protocol but names itself `rex`, which
+    -- snacks.image does not recognize. Rex is built on Ghostty's terminal engine.
+    if vim.env.TERM_PROGRAM == 'rex' and vim.env.SNACKS_GHOSTTY == nil then
+      vim.env.SNACKS_GHOSTTY = '1'
+    end
+
     vim.api.nvim_create_autocmd('User', {
       pattern = 'VeryLazy',
       callback = function()
