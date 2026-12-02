@@ -9,7 +9,8 @@ and close shortcuts are left alone, as are the app's default focus shortcuts.
 The Lua portions of `pankrashin/vim-rex-navigator` are copied into
 `vendor/vim-rex-navigator`; neither Rex nor Neovim downloads this plugin.
 See its `UPSTREAM.md` for the source revision, license, and local patches.
-Lazy loads this local copy only when `REX_SESSION` is set. Neovim's existing
+Lazy loads this local copy only when `REX_BLOCK` is set, which Rex does in
+every terminal it opens. Neovim's existing
 `multiplexer-navigator.lua` owns the mappings, with tmux taking precedence,
 then Herdr, then Rex. Outside Rex, existing navigation remains unchanged.
 

@@ -46,7 +46,7 @@ function M.setup()
   local in_herdr = vim.env.HERDR_PANE_ID ~= nil or ancestor_process_named("herdr")
   -- A Rex pane on Linux is shown by a Rex app on another machine, so copies
   -- must travel through the terminal rather than this machine's clipboard.
-  local in_rex = vim.env.REX_SESSION ~= nil and vim.fn.has("linux") == 1
+  local in_rex = vim.env.REX_BLOCK ~= nil and vim.fn.has("linux") == 1
 
   if not (in_tmux or in_ssh or in_herdr or in_rex) then
     return

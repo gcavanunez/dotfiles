@@ -7,7 +7,7 @@ return {
     {
       name = 'vim-rex-navigator',
       dir = dotfiles .. '/rex/vendor/vim-rex-navigator',
-      cond = vim.env.REX_SESSION ~= nil and vim.env.REX_SESSION ~= '',
+      cond = vim.env.REX_BLOCK ~= nil and vim.env.REX_BLOCK ~= '',
       opts = { focus = false, move = false, resize = false, close = false },
     },
   },
@@ -32,7 +32,7 @@ return {
       end
 
       if vim.env.HERDR_ENV ~= '1' then
-        if vim.env.REX_SESSION and vim.env.REX_SESSION ~= '' then
+        if vim.env.REX_BLOCK and vim.env.REX_BLOCK ~= '' then
           require('vim-rex-navigator').focus(target.herdr)
         else
           vim.cmd(target.tmux)

@@ -14,5 +14,11 @@ Local changes in the Rex module:
   bindings are additional shortcuts; the app's default Option+Command+arrow
   shortcuts should remain available.
 
+Local changes in the Neovim module:
+
+- Detects Rex by `REX_BLOCK` instead of `REX_SESSION`. Rex terminals no longer
+  set `REX_SESSION` (Server & CLI snapshot.2765); `REX_BLOCK` is the documented
+  variable and older builds set it too.
+
 Updates are manual: review upstream changes at a chosen revision, replace the
 copied files, reapply the local changes, and update the revision above.

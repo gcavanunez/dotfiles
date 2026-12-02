@@ -55,7 +55,7 @@ upgrade_here() {
 
   echo "The Rex server runs $running. Restarting it into $installed."
   if [[ $force == 1 ]]; then
-    [[ -z ${REX_SESSION:-} ]] || die "--force would end this terminal. Run it from SSH or a terminal outside this Rex server."
+    [[ -z ${REX_BLOCK:-}${REX_SESSION:-} ]] || die "--force would end this terminal. Run it from SSH or a terminal outside this Rex server."
     "$rex" --autostart=false server stop </dev/null
   elif ! "$rex" --autostart=false server stop --if-idle </dev/null; then
     echo "Kept $running running because it is in use. Rerun with --force to end its sessions." >&2
