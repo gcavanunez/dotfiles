@@ -49,6 +49,20 @@ if [[ "$(uname -s)" == "Linux" ]]; then
     fi
 fi
 
+# Hex (use the CLI bundled with the macOS app; settings remain machine-local)
+hex_cli_source="/Applications/Hex.app/Contents/MacOS/hex"
+hex_cli="$HOME/.local/bin/hex"
+if [[ -x "$hex_cli_source" ]]; then
+    if [[ -e "$hex_cli" || -L "$hex_cli" ]]; then
+        if [[ ! -L "$hex_cli" || "$(readlink "$hex_cli")" != "$hex_cli_source" ]]; then
+            echo "Hex CLI already exists — merge $hex_cli before linking" >&2
+            exit 1
+        fi
+    else
+        ln -s "$hex_cli_source" "$hex_cli"
+    fi
+fi
+
 # https://gist.github.com/dhh/159b129f511f76db3ae8adb463f70d05
 # zellij
 rm -rf "$HOME/.config/zellij"
@@ -95,6 +109,19 @@ if [[ -e "$rex_sessionizer" || -L "$rex_sessionizer" ]]; then
     fi
 else
     ln -s "$DOTFILES/rex/rex-sessionizer" "$rex_sessionizer"
+fi
+# Rex only puts its CLI on PATH in terminals it opens; link the managed Mac CLI for other shells.
+rex_cli_source="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+rex_cli="$HOME/.local/bin/rex"
+if [[ -x "$rex_cli_source" ]]; then
+    if [[ -e "$rex_cli" || -L "$rex_cli" ]]; then
+        if [[ ! -L "$rex_cli" || "$(readlink "$rex_cli")" != "$rex_cli_source" ]]; then
+            echo "Rex CLI already exists — merge $rex_cli before linking" >&2
+            exit 1
+        fi
+    else
+        ln -s "$rex_cli_source" "$rex_cli"
+    fi
 fi
 for relative in rex-copy-mode copy-mode.lua; do
     if [[ "$relative" == rex-copy-mode ]]; then

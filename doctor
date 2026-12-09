@@ -332,6 +332,13 @@ echo ""
 if command -v opencode &>/dev/null; then
   version=$(tool_version opencode)
   printf "  ${GREEN}✓${NC} %-14s %s\n" "opencode" "$version"
+  # Every machine, Omarchy included, runs the native install so all update the same way.
+  extra_opencode=$(type -ap opencode | while read -r bin; do realpath "$bin"; done | sort -u | grep -vx "$(realpath "$HOME/.opencode/bin/opencode" 2>/dev/null)")
+  if [[ -n "$extra_opencode" ]]; then
+    hint="remove it"
+    [[ "$distro_id" == "omarchy" ]] && pacman -Qq opencode &>/dev/null && hint="sudo pacman -Rns opencode"
+    printf "  ${YELLOW}!${NC} %-14s ${YELLOW}%s (%s)${NC}\n" "opencode copy" "also found $(paste -sd' ' - <<< "$extra_opencode")" "$hint"
+  fi
 else
   printf "  ${YELLOW}!${NC} %-14s ${YELLOW}not found (install with: curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path)${NC}\n" "opencode"
 fi
