@@ -16,6 +16,7 @@ return {
     formatters_by_ft = {
       lua = { 'stylua' },
       go = { 'gofmt' },
+      rust = { 'rustfmt' },
       elixir = { 'mix' },
       php = function(bufnr)
         if vim.fn.filereadable('vendor/bin/duster') == 1 then

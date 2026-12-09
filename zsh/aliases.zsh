@@ -1,3 +1,6 @@
+# Loaded by zsh and bash on every machine (install links it for both).
+export EDITOR=nvim
+
 # Navigation
 alias ..="cd .."
 alias ...="cd ../.."
