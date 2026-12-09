@@ -1,6 +1,8 @@
 [settings]
-auto_update = true
 legacy_version_file = true
+
+[settings.self_update]
+auto = true
 
 [settings.ruby]
 compile = false
@@ -12,6 +14,8 @@ FIZZY_NO_KEYRING = "1"
 [plugins]
 php = "https://github.com/ramsey/asdf-php.git"
 
+# Pin versions here, never in ~/.config/mise/config.toml: editing that symlink
+# with sed -i or similar replaces it with a copy that stops following the repo.
 [tools]
 "aqua:aws/aws-cli" = "latest"
 "aqua:YS-L/csvlens" = "latest"
@@ -22,6 +26,8 @@ btop = "latest"
 bun = "latest"
 codex = { version = "latest", minimum_release_age = "0s" }
 "github:agavra/tuicr" = "latest"
+# Laravel CLI (`laravel new`, `laravel dev`, artisan from any subfolder)
+"github:laravel/cli-releases" = "latest"
 delta = "latest"
 elixir = "latest"
 erlang = "latest"
@@ -52,6 +58,7 @@ node = "lts"
   "cytoscape@3.34.1",
 ] }
 "npm:agent-browser" = "latest"
+"npm:cf" = "latest"
 "npm:cloc" = "latest"
 "npm:playwright" = "latest"
 "npm:pm2" = "latest"
@@ -72,5 +79,6 @@ tmux = "latest"
 tree-sitter = "latest"
 uv = "latest"
 wacli = "latest"
+yarn = "latest"
 zig = ["0.15.2", "0.13"]
 zoxide = "latest"

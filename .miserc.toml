@@ -1,0 +1,3 @@
+# Keep mise from loading mise/config.<platform>.toml as this repo's project
+# config (on by default from mise 2027.6): they are the machine-wide profiles.
+auto_env = false

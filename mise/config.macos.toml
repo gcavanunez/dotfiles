@@ -1,11 +1,15 @@
 [settings]
-auto_update = true
 legacy_version_file = true
 idiomatic_version_file_enable_tools = []
+
+[settings.self_update]
+auto = true
 
 [settings.ruby]
 compile = false
 
+# Pin versions here, never in ~/.config/mise/config.toml: editing that symlink
+# with sed -i or similar replaces it with a copy that stops following the repo.
 [tools]
 "aqua:aws/aws-cli" = "latest"
 "aqua:cloudflare/cloudflared" = "latest"
@@ -14,6 +18,8 @@ codex = { version = "latest", minimum_release_age = "0s" }
 "npm:@kitlangton/terminal-control-darwin-arm64" = { version = "latest", allow_low_downloads = true }
 go = "1.24"
 "github:agavra/tuicr" = "latest"
+# Laravel CLI (`laravel new`, `laravel dev`, artisan from any subfolder)
+"github:laravel/cli-releases" = "latest"
 "github:showwin/speedtest-go" = "latest"
 "github:tectonic-typesetting/tectonic" = "latest"
 herdr = "latest"
@@ -30,12 +36,14 @@ node = "lts"
   "cytoscape@3.34.1",
 ] }
 "npm:agent-browser" = "latest"
+"npm:cf" = "latest"
 "npm:cloc" = "latest"
 "npm:playwright" = "latest"
 "npm:pm2" = "latest"
 "npm:wrangler" = "latest"
 pi = { version = "latest", minimum_release_age = "0s" }
 pitchfork = "latest"
+pnpm = "latest"
 python = "3.11"
 ruby = "3.3"
 rust = "latest"
@@ -44,3 +52,4 @@ starship = "latest"
 tree-sitter = "latest"
 wacli = "latest"
 "github:gcavanunez/vault-sync-rs" = "0.3.0"
+yarn = "latest"

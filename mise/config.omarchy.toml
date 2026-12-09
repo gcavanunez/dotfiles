@@ -1,53 +1,41 @@
 [settings]
-# Omarchy owns the mise binary (pacman mise-bin); `omarchy update` upgrades it.
-auto_update = false
 legacy_version_file = true
+
+# Omarchy owns the mise binary (pacman mise-bin); `omarchy update` upgrades it.
+[settings.self_update]
+auto = false
 
 [settings.ruby]
 compile = false
 
-# Omarchy sets this so `mise up` never removes a version a running session uses.
-[settings.upgrade]
-auto_prune = false
-
 [env]
 ASDF_PHP_FPM = "1"
-# mise updates Claude Code through Omarchy's launcher; keep Claude's own
-# updater from installing a second native copy.
+# pacman updates Claude Code; keep Claude's own updater from installing a
+# second native copy.
 DISABLE_AUTOUPDATER = "1"
 
 [plugins]
 php = "https://github.com/ramsey/asdf-php.git"
 
-# Omarchy's ~/.local/bin launchers run `mise use -g <tool>`, which writes into
-# this file through the ~/.config/mise/config.toml symlink. Keep every launcher
-# tool listed here so those writes are no-ops; commit any tool a new launcher
-# appends.
+# Omarchy installs coding agents and CLI tools (claude, codex, pi, gh, copilot,
+# crush, cursor-agent, hunk, cf, playwright, uv, herdr, ...) as pacman packages
+# and sets mise's own options in /etc/mise/conf.d. List only tools Omarchy does
+# not package; pin versions here, never in ~/.config/mise/config.toml.
 [tools]
 "aqua:aws/aws-cli" = "latest"
 "aqua:cloudflare/cloudflared" = "latest"
-"aqua:modem-dev/hunk" = "latest"
-antigravity-cli = "latest"
 bun = "latest"
-claude = { version = "latest", minimum_release_age = "0s" }
-codex = { version = "latest", minimum_release_age = "0s" }
-copilot = "latest"
-crush = "latest"
-cursor-agent = { version = "latest", bin_path = "bin", strip_components = "0", url = 'https://downloads.cursor.com/lab/{{ version }}/{{ os(macos="darwin") }}/{{ arch(arm64="arm64", x64="x64") }}/agent-cli-package.tar.gz', version_date_expr = 'map(versions, { [#, replace(#[:10], ".", "-")] })', version_list_url = "https://cursor.com/install", version_regex = 'downloads\.cursor\.com/lab/([0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9a-f]+)/', postinstall = 'mkdir -p "$MISE_TOOL_INSTALL_PATH/bin" && ln -sfn ../dist-package/cursor-agent "$MISE_TOOL_INSTALL_PATH/bin/cursor-agent"' }
 elixir = "latest"
 erlang = "latest"
-gh = "latest"
 "github:agavra/tuicr" = "latest"
-"github:basecamp/basecamp-cli" = "latest"
-"github:basecamp/hey-cli" = "latest"
-"github:can1357/oh-my-pi" = "latest"
-"github:OpenRouterLabs/ori-releases" = "latest"
+# Laravel CLI (`laravel new`, `laravel dev`, artisan from any subfolder)
+"github:laravel/cli-releases" = "latest"
 "github:showwin/speedtest-go" = "latest"
 "github:tectonic-typesetting/tectonic" = "latest"
 go = "latest"
 k6 = "latest"
 node = "lts"
-"npm:@kitlangton/ghui" = { version = "latest", allow_low_downloads = "true" }
+"npm:@kitlangton/ghui" = { version = "latest", allow_low_downloads = true }
 "npm:@kitlangton/stack" = { version = "latest", allow_low_downloads = true, trust_policy_excludes = [
   "@effect/platform-node@4.0.0-beta.64",
   "effect@4.0.0-beta.64",
@@ -57,17 +45,13 @@ node = "lts"
   "cytoscape@3.34.1",
 ] }
 "npm:@shopify/cli" = "latest"
-"npm:@xai-official/grok" = "latest"
 "npm:agent-browser" = "latest"
-"npm:cf" = "latest"
 "npm:cloc" = "latest"
-"npm:playwright" = "latest"
 "npm:pm2" = "latest"
 "npm:portless" = "latest"
 "npm:wrangler" = "latest"
 # uses ramsey/asdf-php (static binaries, no phpize/php-config)
 php = "8.4"
-pi = { version = "latest", minimum_release_age = "0s" }
 pitchfork = "latest"
 pnpm = "latest"
 python = ["3.12", "3.11"]
@@ -75,7 +59,6 @@ ruby = "latest"
 rust = "latest"
 sentry-cli = "latest"
 tree-sitter = "latest"
-uv = "latest"
 wacli = "latest"
+yarn = "latest"
 zig = ["0.15.2", "0.13"]
-"http:muse" = { version = "latest", url = "https://api.meta.ai/muse-launcher.sh", bin = "muse", version_list_url = "https://api.meta.ai/muse-code/channels/muse-stable", version_json_path = ".version" }
