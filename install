@@ -40,6 +40,12 @@ if [[ "$(uname -s)" == "Linux" ]]; then
     # Network diagnostics
     ln -sf "$DOTFILES/scripts/network-speedtest" "$HOME/.local/bin/network-speedtest"
 
+    # Desktop sessions (Omarchy's agent launcher) don't put ~/.opencode/bin on PATH;
+    # expose the native OpenCode in ~/.local/bin so they run the same copy.
+    if [[ -x $HOME/.opencode/bin/opencode && ( ! -e $HOME/.local/bin/opencode || -L $HOME/.local/bin/opencode ) ]]; then
+        ln -sfn "$HOME/.opencode/bin/opencode" "$HOME/.local/bin/opencode"
+    fi
+
     # Lutris must use the system Python that owns its packaged modules.
     if [[ -x /usr/bin/lutris ]]; then
         mkdir -p "$HOME/.local/share/applications"
