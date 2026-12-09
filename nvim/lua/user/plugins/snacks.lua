@@ -104,6 +104,22 @@ local function git_diff_pick_commit()
     layout = 'ivy',
     title = 'Pick Commit',
     previewers = { git = { native = true } },
+    actions = {
+      review_range = function(picker)
+        local items = picker:selected({ fallback = true })
+        picker:close()
+        vim.schedule(function()
+          require('user.git_review').start_from_log(items)
+        end)
+      end,
+    },
+    win = {
+      input = {
+        keys = {
+          ['<a-r>'] = { 'review_range', mode = { 'i', 'n' }, desc = 'Review from this commit (or the <Tab>-selected ones)' },
+        },
+      },
+    },
     confirm = function(picker, item)
       picker:close()
       if not item or not item.commit then
@@ -489,6 +505,13 @@ return {
         git_diff_pick_commit()
       end,
       desc = 'Git Diff Commit',
+    },
+    {
+      '<leader>gC',
+      function()
+        require('user.git_review').pick()
+      end,
+      desc = 'Git Review Files',
     },
     {
       '<leader>gF',

@@ -1,5 +1,6 @@
--- Mark the lines a commit changed in the sign column, in a single color
--- (GitSignsCommit), while gitsigns keeps showing uncommitted edits as usual.
+-- Mark the lines a commit (or a range of commits) changed in the sign column,
+-- in a single color (GitSignsCommit), while gitsigns keeps showing uncommitted
+-- edits as usual.
 --
 -- The signs sit just below gitsigns' priority, so a line you edit by hand shows
 -- the regular gitsigns sign instead. The name matches snacks.statuscolumn's
@@ -10,6 +11,8 @@ local M = {}
 local ns = vim.api.nvim_create_namespace('user_gitsigns_commit_base')
 local priority = require('gitsigns.config').config.sign_priority - 1
 
+vim.api.nvim_set_hl(0, 'GitSignsCommit', { link = 'DiagnosticWarn', default = true })
+
 local function git(cwd, args)
   local res = vim.system(vim.list_extend({ 'git', '--no-pager' }, args), { cwd = cwd, text = true }):wait()
   return res.code == 0 and res.stdout or nil
@@ -19,10 +22,10 @@ local function show(cwd, rev, relpath)
   return git(cwd, { 'show', rev .. ':' .. relpath }) or ''
 end
 
--- The file's path in the commit's parent: its old name if the commit renamed it.
-local function parent_path(cwd, commit, relpath)
+-- The file's path in `base`: its old name if the range renamed it.
+local function base_path(cwd, base, tip, relpath)
   -- -z output: status, then one path (or old and new paths for a rename), each NUL-terminated.
-  local fields = vim.split(git(cwd, { 'diff', '--name-status', '-M', '-z', commit .. '^', commit }) or '', '\0', { plain = true })
+  local fields = vim.split(git(cwd, { 'diff', '--name-status', '-M', '-z', base, tip }) or '', '\0', { plain = true })
   local i = 1
   while i < #fields do
     if fields[i]:match('^R') then
@@ -70,10 +73,8 @@ local function place(bufnr, lnum, text)
   })
 end
 
---- Mark the lines `commit` changed in `bufnr`.
-function M.set(bufnr, commit)
-  vim.api.nvim_set_hl(0, 'GitSignsCommit', { link = 'DiagnosticWarn', default = true })
-
+--- Mark the lines that changed between `base` and `tip` in `bufnr`.
+function M.set_range(bufnr, base, tip)
   local file = vim.api.nvim_buf_get_name(bufnr)
   local cwd = vim.fs.dirname(file)
   local toplevel = vim.trim(git(cwd, { 'rev-parse', '--show-toplevel' }) or '')
@@ -82,15 +83,15 @@ function M.set(bufnr, commit)
   end
   local relpath = file:sub(#toplevel + 2)
 
-  local parent_text = show(toplevel, commit .. '^', parent_path(toplevel, commit, relpath))
-  local commit_text = show(toplevel, commit, relpath)
+  local base_text = show(toplevel, base, base_path(toplevel, base, tip, relpath))
+  local tip_text = show(toplevel, tip, relpath)
   local buf_text = table.concat(vim.api.nvim_buf_get_lines(bufnr, 0, -1, false), '\n') .. '\n'
 
-  -- Commit lines -> buffer lines, in case the file changed after the commit.
-  local to_buf = line_map(commit_text, buf_text)
+  -- Tip lines -> buffer lines, in case the file changed after `tip`.
+  local to_buf = line_map(tip_text, buf_text)
 
   vim.api.nvim_buf_clear_namespace(bufnr, ns, 0, -1)
-  for _, h in ipairs(vim.text.diff(parent_text, commit_text, { result_type = 'indices' })) do
+  for _, h in ipairs(vim.text.diff(base_text, tip_text, { result_type = 'indices' })) do
     local start_b, count_b = h[3], h[4]
     if count_b > 0 then
       for lnum = start_b, start_b + count_b - 1 do
@@ -104,7 +105,12 @@ function M.set(bufnr, commit)
       place(bufnr, to_buf[start_b], '_')
     end
   end
-  vim.b[bufnr].gitsigns_commit_base = commit
+  vim.b[bufnr].gitsigns_commit_base = base .. '..' .. tip
+end
+
+--- Mark the lines `commit` changed in `bufnr`.
+function M.set(bufnr, commit)
+  M.set_range(bufnr, commit .. '^', commit)
 end
 
 --- Remove the commit signs from `bufnr`.

@@ -11,9 +11,14 @@ return {
     {
       '<leader>gr',
       function()
-        require('user.gitsigns_commit_base').reset()
+        local review = require('user.git_review')
+        if review.active() then
+          review.stop()
+        else
+          require('user.gitsigns_commit_base').reset()
+        end
       end,
-      desc = 'Reset Gitsigns Base',
+      desc = 'End Review / Reset Gitsigns Base',
     },
   },
   opts = {
