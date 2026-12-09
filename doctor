@@ -215,7 +215,7 @@ if command -v mise &>/dev/null; then
       printf "  ${YELLOW}!${NC} %-14s ${YELLOW}%s${NC}\n" "mise install" "expected Omarchy's mise-bin; found $mise_path"
     fi
 
-    if [[ $(mise settings get auto_update 2>/dev/null) == false ]]; then
+    if [[ $(mise settings get self_update.auto 2>/dev/null) == false ]]; then
       printf "  ${GREEN}✓${NC} %-14s %s\n" "mise updates" "binary managed by omarchy update"
     else
       printf "  ${YELLOW}!${NC} %-14s ${YELLOW}%s${NC}\n" "mise updates" "disable binary self-update for Omarchy's mise-bin"
@@ -228,7 +228,7 @@ if command -v mise &>/dev/null; then
       printf "  ${YELLOW}!${NC} %-14s ${YELLOW}%s${NC}\n" "mise install" "expected $expected_mise_path; found $mise_path"
     fi
 
-    if [[ $(mise settings get auto_update 2>/dev/null) == true ]]; then
+    if [[ $(mise settings get self_update.auto 2>/dev/null) == true ]]; then
       printf "  ${GREEN}✓${NC} %-14s %s\n" "mise updates" "automatic self-update enabled"
     else
       printf "  ${YELLOW}!${NC} %-14s ${YELLOW}%s${NC}\n" "mise updates" "automatic self-update not enabled"
@@ -342,7 +342,7 @@ if [[ "${distro_id:-}" == "omarchy" ]]; then
   if command -v claude &>/dev/null; then
     printf "  ${GREEN}✓${NC} %-14s %s\n" "claude" "managed by Omarchy at $(command -v claude)"
   else
-    printf "  ${YELLOW}!${NC} %-14s ${YELLOW}not found (install with: omarchy-mise-install claude)${NC}\n" "claude"
+    printf "  ${YELLOW}!${NC} %-14s ${YELLOW}not found (install it from Omarchy: Install > AI)${NC}\n" "claude"
   fi
 elif [[ -L "$claude_launcher" && $(readlink "$claude_launcher") == "$claude_versions"/* ]]; then
   printf "  ${GREEN}✓${NC} %-14s %s\n" "claude" "native $(basename "$(readlink "$claude_launcher")")"

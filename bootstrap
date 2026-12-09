@@ -159,7 +159,7 @@ echo "==> Installing mise tools..."
 mise install
 
 # Claude Code uses Anthropic's native installer, which updates itself in the
-# background. Omarchy ships its own mise-backed launcher, so leave it there.
+# background. Omarchy installs it as a pacman package, so leave it there.
 if [[ "${distro_id:-}" != "omarchy" && ! -e "$HOME/.local/bin/claude" ]]; then
   echo "==> Installing Claude Code..."
   curl -fsSL https://claude.ai/install.sh | bash
