@@ -307,6 +307,15 @@ vim.keymap.set('n', "<Leader>'", toggle_surrounding_quote_style)
 vim.keymap.set('n', '<leader>tb', '<cmd>DapToggleBreakpoint<CR>', { desc = 'Add breakpoint at line' })
 vim.keymap.set('n', '<leader>tr', '<cmd>DapContinue<CR>', { desc = 'Run or continue the debugger' })
 vim.keymap.set('n', '<leader>kd', '<cmd>NoiceDismiss<CR>', { desc = 'Dismiss Noice' })
+
+if vim.fn.has('nvim-0.13') == 1 then
+  local multicursor_namespace = vim.api.nvim_create_namespace('nvim.multicursor')
+  vim.api.nvim_create_user_command('ClearMulticursors', function()
+    vim.api.nvim_buf_clear_namespace(0, multicursor_namespace, 0, -1)
+  end, { desc = 'Clear multicursors in the current buffer' })
+  vim.keymap.set('n', '<leader>mc', '<cmd>ClearMulticursors<CR>', { desc = 'Clear multicursors' })
+end
+
 --
 -- vim visual mode keybindings
 --
