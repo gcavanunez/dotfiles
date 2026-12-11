@@ -141,6 +141,9 @@ return {
     bigfile = { enabled = true },
     dashboard = { enabled = false },
     explorer = { enabled = false },
+    -- Show image files as images, and render images, LaTeX and Mermaid inline
+    -- in Markdown. Needs a terminal with the kitty graphics protocol.
+    image = { enabled = true },
     indent = {
       enabled = false,
     },
