@@ -134,6 +134,11 @@ rex.action({
 -- Match the tmux sessionizer: prefix Ctrl+Space, then f.
 rex.bind('ctrl+space>f', 'project_sessionizer')
 
+-- Like tmux's last window (l) and last session (L): step back and forward
+-- through the panes you visited, in any tab or session.
+rex.bind('ctrl+space>l', 'client.navigate.back')
+rex.bind('ctrl+space>shift+l', 'client.navigate.forward')
+
 rex.action({
   name = 'copy_mode',
   title = 'Copy Pane Snapshot',

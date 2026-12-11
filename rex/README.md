@@ -6,6 +6,11 @@
 Shell panes move directly between Rex panes. Focus does not wrap. Move, resize,
 and close shortcuts are left alone, as are the app's default focus shortcuts.
 
+**Ctrl+Space, then l** goes back to the pane you were in before, in any tab or
+session, and **Ctrl+Space, then Shift+L** goes forward again. These are Rex's
+Navigate Back and Forward (also Option+Cmd+[ and ]). Unlike tmux's last
+window, they step through a history: pressing l twice goes two panes back.
+
 The Lua portions of `pankrashin/vim-rex-navigator` are copied into
 `vendor/vim-rex-navigator`; neither Rex nor Neovim downloads this plugin.
 See its `UPSTREAM.md` for the source revision, license, and local patches.
