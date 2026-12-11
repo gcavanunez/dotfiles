@@ -139,6 +139,9 @@ rex.bind('ctrl+space>f', 'project_sessionizer')
 rex.bind('ctrl+space>l', 'client.navigate.back')
 rex.bind('ctrl+space>shift+l', 'client.navigate.forward')
 
+-- Like tmux's prefix z: toggle the focused pane filling its tab.
+rex.bind('ctrl+space>z', 'pane.zoom')
+
 rex.action({
   name = 'copy_mode',
   title = 'Copy Pane Snapshot',

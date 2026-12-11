@@ -11,6 +11,9 @@ session, and **Ctrl+Space, then Shift+L** goes forward again. These are Rex's
 Navigate Back and Forward (also Option+Cmd+[ and ]). Unlike tmux's last
 window, they step through a history: pressing l twice goes two panes back.
 
+**Ctrl+Space, then z** zooms the focused pane to fill its tab and back, like
+tmux's prefix z (also Shift+Cmd+Enter).
+
 The Lua portions of `pankrashin/vim-rex-navigator` are copied into
 `vendor/vim-rex-navigator`; neither Rex nor Neovim downloads this plugin.
 See its `UPSTREAM.md` for the source revision, license, and local patches.
